@@ -1,355 +1,536 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>CuCircle</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: system-ui, sans-serif;
-        }
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f5f6">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='82'%3E%F0%9F%8E%84%3C/text%3E%3C/svg%3E">
+  <title>🎄 CuCircle — Circle &amp; Voxel Studio</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #222831;
+      background: #f4f5f6;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --ink: #222831;
+      --muted: #69727d;
+      --line: #dfe3e7;
+      --blue: #315fc3;
+      --blue-soft: #edf2fb;
+      --panel: #fff;
+    }
 
-        body {
-            background: #121212;
-            color: #fff;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            padding: 10px;
-            min-height: 100vh;
-        }
-
-        h1 {
-            font-size: 18px;
-            font-weight: 600;
-            margin-bottom: 8px;
-        }
-
-        .controls {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-            margin-bottom: 10px;
-            padding: 8px 12px;
-            background: #1a1a1a;
-            border: 1px solid #2a2a2a;
-            border-radius: 10px;
-        }
-
-        input[type="number"] {
-            width: 80px;
-            padding: 6px 8px;
-            font-size: 15px;
-            border: 1px solid #333;
-            border-radius: 6px;
-            background: #222;
-            color: #fff;
-            outline: none;
-        }
-
-        button {
-            padding: 6px 12px;
-            font-size: 14px;
-            font-weight: 500;
-            border: none;
-            border-radius: 6px;
-            background: #3b82f6;
-            color: #fff;
-            cursor: pointer;
-        }
-
-        button:hover {
-            background: #2563eb;
-        }
-
-        .zoom {
-            display: flex;
-            gap: 4px;
-        }
-
-        .zoom button {
-            width: 32px;
-            height: 32px;
-            padding: 0;
-            font-size: 16px;
-            line-height: 1;
-        }
-
-        .canvas-container {
-            border: 1px solid #2a2a2a;
-            background: #1e1e1e;
-            border-radius: 12px;
-            overflow: hidden;
-            touch-action: none;
-        }
-
-        canvas {
-            display: block;
-        }
-
-        .hint {
-            margin-top: 10px;
-            font-size: 12px;
-            color: #888;
-            text-align: center;
-            line-height: 1.4;
-        }
-
-        @media (max-width: 480px) {
-            .controls {
-                flex-wrap: wrap;
-                justify-content: center;
-                width: 100%;
-                max-width: 340px;
-            }
-
-            button {
-                flex: 1;
-                min-width: 90px;
-            }
-
-            .zoom {
-                width: 100%;
-                justify-content: space-between;
-            }
-        }
-    </style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      background: #f4f5f6;
+    }
+    button, input { font: inherit; }
+    button { cursor: pointer; }
+    .app { width: min(1080px, calc(100% - 40px)); margin: 0 auto; padding: 32px 0 40px; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-mark { font-size: 21px; line-height: 1; }
+    h1 { margin: 0; font-size: 19px; letter-spacing: -.035em; }
+    .subtitle { margin: 3px 0 0; color: var(--muted); font: 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .mode-switch { display: flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 7px; background: #fff; }
+    .mode-button { border: 0; border-radius: 4px; padding: 8px 13px; color: var(--muted); background: transparent; font-size: 12px; font-weight: 600; }
+    .mode-button[aria-pressed="true"] { background: var(--blue-soft); color: var(--blue); }
+    .panel { overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+    .toolbar { display: flex; align-items: end; gap: 11px; flex-wrap: wrap; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+    .field { display: grid; gap: 6px; }
+    .field label, .section-label { color: var(--muted); font: 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: .04em; }
+    input[type="number"] { width: 84px; height: 36px; padding: 0 9px; border: 1px solid #d5dbe1; border-radius: 5px; outline: none; color: var(--ink); background: #fff; }
+    input[type="number"]:focus { border-color: #7b98cf; box-shadow: 0 0 0 2px #315fc31a; }
+    .primary, .icon-button { height: 36px; border: 1px solid transparent; border-radius: 5px; font-size: 12px; font-weight: 600; }
+    .primary { padding: 0 14px; color: #fff; background: var(--blue); }
+    .primary:hover { background: #264fa8; }
+    .icon-button { width: 36px; color: #46515d; background: #f1f3f5; font-size: 17px; transition: background .16s ease, color .16s ease; }
+    .icon-button:hover { color: var(--blue); background: var(--blue-soft); }
+    .zoom { display: flex; gap: 6px; margin-left: auto; }
+    .workspace { padding: 16px; }
+    .canvas-frame { overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background-color: #fff; background-image: radial-gradient(#e5e8eb 1px, transparent 1px); background-size: 20px 20px; touch-action: none; }
+    #circleCanvas { display: block; width: 100%; height: min(62vh, 540px); min-height: 300px; }
+    .footline { display: flex; justify-content: space-between; gap: 12px; padding: 10px 2px 0; color: var(--muted); font: 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .hidden { display: none !important; }
+    .voxel-toolbar { align-items: end; }
+    .voxel-toolbar .field input { width: 76px; }
+    .voxel-toolbar .generate-3d { margin-left: 2px; }
+    .view-hint { margin-left: auto; color: var(--muted); font: 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .three-layout { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(270px, .9fr); gap: 12px; padding: 14px; }
+    .three-frame, .slice-frame { overflow: hidden; border: 1px solid var(--line); border-radius: 6px; background: #f7f8fa; }
+    #threeCanvas { display: block; width: 100%; height: 390px; touch-action: none; }
+    .slice-card { display: flex; flex-direction: column; min-height: 390px; padding: 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+    .slice-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; }
+    .slice-title { font-size: 13px; font-weight: 700; }
+    .tabs { display: flex; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 5px; background: #f7f8fa; }
+    .tab { padding: 5px 8px; border: 0; border-radius: 3px; background: transparent; color: var(--muted); font: 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .tab[aria-selected="true"] { background: #fff; color: var(--blue); box-shadow: inset 0 0 0 1px var(--line); }
+    #sliceCanvas { width: 100%; flex: 1; min-height: 270px; }
+    .slice-caption { padding-top: 8px; color: var(--muted); font: 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; text-align: center; }
+    .voxel-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 18px 14px; color: var(--muted); font: 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .legend { display: flex; gap: 12px; align-items: center; }
+    .legend-item { display: flex; align-items: center; gap: 5px; }
+    .dot { width: 8px; height: 8px; border-radius: 1px; background: var(--blue); }
+    .dot.slice-x { background: #f19a61; }
+    .dot.slice-y { background: #40b89b; }
+    .dot.slice-z { background: #8b72e8; }
+    .notice { padding: 14px; color: #8a4e25; background: #fff7ed; font-size: 13px; }
+    @media (max-width: 740px) {
+      .app { width: min(100% - 24px, 620px); padding-top: 20px; }
+      header { align-items: flex-start; flex-direction: column; gap: 16px; margin-bottom: 17px; }
+      .mode-switch { width: 100%; }
+      .mode-button { flex: 1; }
+      .toolbar { gap: 10px; padding: 14px; }
+      .zoom { margin-left: 0; }
+      .three-layout { grid-template-columns: 1fr; padding: 12px; }
+      #threeCanvas { height: 330px; }
+      .slice-card { min-height: 340px; }
+      #sliceCanvas { min-height: 240px; }
+      .view-hint { width: 100%; margin: 0; }
+      .voxel-foot { align-items: flex-start; flex-direction: column; padding: 0 14px 14px; }
+      #circleCanvas { min-height: 280px; }
+    }
+    @media (max-width: 430px) {
+      .voxel-toolbar .field input { width: 65px; }
+      .voxel-toolbar { gap: 8px; }
+      .voxel-toolbar .primary { padding: 0 11px; }
+      .footline { flex-direction: column; }
+    }
+  </style>
 </head>
 <body>
-    <h1>THIS IS CuCircle.</h1>
+  <main class="app">
+    <header>
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">HIIIIIIIIIII!!!!!</div>
+        <div><h1>CuCircle</h1><p class="subtitle">Circle · voxel studio</p></div>
+      </div>
+      <nav class="mode-switch" aria-label="Workspace modes">
+        <button class="mode-button" id="circleMode" aria-pressed="true">Circle</button>
+        <button class="mode-button" id="voxelMode" aria-pressed="false">Voxel sphere</button>
+      </nav>
+    </header>
 
-    <div class="controls">
-        <input type="number" id="diameter" value="16" min="2" step="1">
-        <button id="generate">Generate</button>
-        <button id="download">Download</button>
-        <div class="zoom">
-            <button id="zoomOut">−</button>
-            <button id="zoomIn">+</button>
+    <section class="panel" id="circlePanel" aria-label="Circle generator">
+      <div class="toolbar">
+        <div class="field">
+          <label for="radius">RADIUS</label>
+          <input id="radius" type="number" value="8" min="1" max="64" step="1" inputmode="numeric">
         </div>
-    </div>
+        <button class="primary" id="drawCircle">Generate circle</button>
+        <button class="icon-button" id="downloadCircle" title="Download PNG" aria-label="Download PNG">↓</button>
+        <div class="zoom" aria-label="Zoom controls">
+          <button class="icon-button" id="zoomOut" aria-label="Zoom out">−</button>
+          <button class="icon-button" id="zoomIn" aria-label="Zoom in">+</button>
+        </div>
+      </div>
+      <div class="workspace">
+        <div class="canvas-frame" id="circleFrame"><canvas id="circleCanvas"></canvas></div>
+        <div class="footline"><span>Drag to pan · Scroll or use buttons to zoom</span><span id="circleInfo"></span></div>
+      </div>
+    </section>
 
-    <div class="canvas-container" id="container">
-        <canvas id="canvas"></canvas>
-    </div>
+    <section class="panel hidden" id="voxelPanel" aria-label="3D voxel sphere generator">
+      <div class="toolbar voxel-toolbar">
+        <div class="field">
+          <label for="voxelRadius">RADIUS</label>
+          <input id="voxelRadius" type="number" value="6" min="1" max="20" step="1" inputmode="numeric">
+        </div>
+        <div class="field"><label for="coordX">X SLICE</label><input id="coordX" type="number" value="0" step="1" inputmode="numeric"></div>
+        <div class="field"><label for="coordY">Y SLICE</label><input id="coordY" type="number" value="0" step="1" inputmode="numeric"></div>
+        <div class="field"><label for="coordZ">Z SLICE</label><input id="coordZ" type="number" value="0" step="1" inputmode="numeric"></div>
+        <button class="primary generate-3d" id="generateVoxel">Generate model</button>
+        <span class="view-hint">Drag to rotate · Scroll to zoom</span>
+      </div>
+      <div class="three-layout">
+        <div class="three-frame" id="threeFrame"><canvas id="threeCanvas"></canvas></div>
+        <div class="slice-card">
+          <div class="slice-head">
+            <span class="slice-title">Cross-section</span>
+            <div class="tabs" role="tablist" aria-label="Cross-section plane">
+              <button class="tab" role="tab" id="tabXY" aria-label="XY slice at Z" aria-selected="true" data-plane="z">XY</button>
+              <button class="tab" role="tab" id="tabXZ" aria-label="XZ slice at Y" aria-selected="false" data-plane="y">XZ</button>
+              <button class="tab" role="tab" id="tabYZ" aria-label="YZ slice at X" aria-selected="false" data-plane="x">YZ</button>
+            </div>
+          </div>
+          <div class="slice-frame"><canvas id="sliceCanvas" aria-label="Voxel cross-section preview"></canvas></div>
+          <div class="slice-caption" id="sliceCaption">XY · Z = 0</div>
+        </div>
+      </div>
+      <div class="voxel-foot">
+        <span id="voxelInfo">— blocks</span>
+        <div class="legend" aria-label="Slice colors">
+          <span class="legend-item"><i class="dot slice-x"></i>X</span>
+          <span class="legend-item"><i class="dot slice-y"></i>Y</span>
+          <span class="legend-item"><i class="dot slice-z"></i>Z</span>
+        </div>
+      </div>
+      <div id="threeNotice" class="notice hidden" role="status">Unable to load Three.js. Check your connection and refresh.</div>
+    </section>
+  </main>
 
-    <div class="hint">
-        Drag to pan • Pinch or buttons to zoom<br>
-        CuCircle,made by Bri_l2 in 2026.
-    </div>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const circleCanvas = $('circleCanvas');
+      const circleCtx = circleCanvas.getContext('2d');
+      const circleFrame = $('circleFrame');
+      let circleScale = 20;
+      let circleOffsetX = 0;
+      let circleOffsetY = 0;
+      let circlePointer = null;
+      let circleRadius = 8;
 
-<script>
-const canvas = document.getElementById('canvas');
-const ctx = canvas.getContext('2d');
-const container = document.getElementById('container');
+      function validInteger(input, min, max, fallback) {
+        const value = Number(input.value);
+        if (!Number.isFinite(value)) return fallback;
+        return Math.max(min, Math.min(max, Math.round(value)));
+      }
 
-let scale = 20;
-let offsetX = 0;
-let offsetY = 0;
-let isDragging = false;
-let dragStartX = 0;
-let dragStartY = 0;
+      function setCircleRadius() {
+        circleRadius = validInteger($('radius'), 1, 64, 8);
+        $('radius').value = circleRadius;
+      }
 
-let touchStartDist = 0;
-let touchStartScale = 0;
-let touchStartOffsetX = 0;
-let touchStartOffsetY = 0;
-
-function resizeCanvas() {
-    const w = Math.min(760, window.innerWidth - 20);
-    const h = Math.min(580, window.innerHeight - 180);
-    canvas.width = w;
-    canvas.height = h;
-    draw();
-}
-
-function worldToScreen(x, y) {
-    return {
-        sx: offsetX + x * scale + canvas.width / 2,
-        sy: offsetY + y * scale + canvas.height / 2
-    };
-}
-
-function drawGrid() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-    ctx.strokeStyle = '#333';
-    ctx.lineWidth = 0.5;
-
-    const gridStep = scale;
-    const startX = Math.floor((-canvas.width / 2 - offsetX) / gridStep) - 1;
-    const endX = Math.ceil((canvas.width / 2 - offsetX) / gridStep) + 1;
-    const startY = Math.floor((-canvas.height / 2 - offsetY) / gridStep) - 1;
-    const endY = Math.ceil((canvas.height / 2 - offsetY) / gridStep) + 1;
-
-    for (let i = startX; i <= endX; i++) {
-        const p = worldToScreen(i, 0);
-        ctx.beginPath();
-        ctx.moveTo(p.sx, 0);
-        ctx.lineTo(p.sx, canvas.height);
-        ctx.stroke();
-    }
-
-    for (let i = startY; i <= endY; i++) {
-        const p = worldToScreen(0, i);
-        ctx.beginPath();
-        ctx.moveTo(0, p.sy);
-        ctx.lineTo(canvas.width, p.sy);
-        ctx.stroke();
-    }
-
-    ctx.strokeStyle = '#555';
-    ctx.lineWidth = 1;
-
-    const xAxis = worldToScreen(0, 0);
-    ctx.beginPath();
-    ctx.moveTo(0, xAxis.sy);
-    ctx.lineTo(canvas.width, xAxis.sy);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(xAxis.sx, 0);
-    ctx.lineTo(xAxis.sx, canvas.height);
-    ctx.stroke();
-}
-
-function getCircleCells(diameter) {
-    const r = diameter / 2;
-    const cells = new Set();
-
-    for (let y = -Math.ceil(r); y <= Math.ceil(r); y++) {
-        for (let x = -Math.ceil(r); x <= Math.ceil(r); x++) {
-            const dSq = x * x + y * y;
-            const rSq = r * r;
-
-            if (Math.abs(dSq - rSq) <= r) {
-                cells.add(`${x},${y}`);
-            }
+      function circleCells(radius) {
+        const cells = [];
+        for (let y = -radius; y <= radius; y++) {
+          for (let x = -radius; x <= radius; x++) {
+            const distance = x * x + y * y;
+            if (Math.abs(distance - radius * radius) <= radius) cells.push([x, y]);
+          }
         }
-    }
+        return cells;
+      }
 
-    return cells;
-}
+      function resizeCircleCanvas() {
+        const bounds = circleCanvas.getBoundingClientRect();
+        const ratio = window.devicePixelRatio || 1;
+        circleCanvas.width = Math.round(bounds.width * ratio);
+        circleCanvas.height = Math.round(bounds.height * ratio);
+        circleCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        drawCircle();
+      }
 
-function drawCircleCells(cells) {
-    ctx.fillStyle = '#3b82f680';
+      function drawCircle() {
+        const width = circleCanvas.clientWidth;
+        const height = circleCanvas.clientHeight;
+        circleCtx.clearRect(0, 0, width, height);
+        const step = circleScale;
+        const originX = width / 2 + circleOffsetX;
+        const originY = height / 2 + circleOffsetY;
+        const firstX = Math.floor((0 - originX) / step) - 1;
+        const lastX = Math.ceil((width - originX) / step) + 1;
+        const firstY = Math.floor((0 - originY) / step) - 1;
+        const lastY = Math.ceil((height - originY) / step) + 1;
 
-    cells.forEach(key => {
-        const [x, y] = key.split(',').map(Number);
-        const pos = worldToScreen(x, y);
-        ctx.fillRect(pos.sx, pos.sy, scale, scale);
-    });
-}
+        circleCtx.beginPath();
+        circleCtx.strokeStyle = '#e4e9f2';
+        circleCtx.lineWidth = 1;
+        for (let x = firstX; x <= lastX; x++) {
+          const sx = Math.round(originX + x * step) + .5;
+          circleCtx.moveTo(sx, 0);
+          circleCtx.lineTo(sx, height);
+        }
+        for (let y = firstY; y <= lastY; y++) {
+          const sy = Math.round(originY + y * step) + .5;
+          circleCtx.moveTo(0, sy);
+          circleCtx.lineTo(width, sy);
+        }
+        circleCtx.stroke();
+        circleCtx.beginPath();
+        circleCtx.strokeStyle = '#9aa6bc';
+        circleCtx.lineWidth = 1.25;
+        circleCtx.moveTo(0, originY + .5);
+        circleCtx.lineTo(width, originY + .5);
+        circleCtx.moveTo(originX + .5, 0);
+        circleCtx.lineTo(originX + .5, height);
+        circleCtx.stroke();
 
-function draw() {
-    drawGrid();
-    const dia = Number(document.getElementById('diameter').value) || 16;
-    const cells = getCircleCells(dia);
-    drawCircleCells(cells);
-}
+        const inset = Math.max(1, Math.min(2, step * .08));
+        circleCtx.fillStyle = '#6888ed';
+        circleCells(circleRadius).forEach(([x, y]) => {
+          circleCtx.fillRect(originX + x * step + inset, originY + y * step + inset, step - inset * 2, step - inset * 2);
+        });
+        $('circleInfo').textContent = `Radius ${circleRadius} · ${circleCells(circleRadius).length} edge blocks`;
+      }
 
-function downloadPNG() {
-    const link = document.createElement('a');
-    link.download = `mc-circle-${document.getElementById('diameter').value}.png`;
-    link.href = canvas.toDataURL('image/png');
-    link.click();
-}
+      function generateCircle() {
+        setCircleRadius();
+        drawCircle();
+      }
 
-container.addEventListener('mousedown', e => {
-    isDragging = true;
-    dragStartX = e.clientX;
-    dragStartY = e.clientY;
-});
+      $('drawCircle').addEventListener('click', generateCircle);
+      $('radius').addEventListener('keydown', (event) => { if (event.key === 'Enter') generateCircle(); });
+      $('radius').addEventListener('change', generateCircle);
+      $('downloadCircle').addEventListener('click', () => {
+        const link = document.createElement('a');
+        link.download = `cucircle-r${circleRadius}.png`;
+        link.href = circleCanvas.toDataURL('image/png');
+        link.click();
+      });
+      $('zoomIn').addEventListener('click', () => { circleScale = Math.min(60, circleScale * 1.1); drawCircle(); });
+      $('zoomOut').addEventListener('click', () => { circleScale = Math.max(5, circleScale * .9); drawCircle(); });
+      circleFrame.addEventListener('pointerdown', (event) => {
+        circlePointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+        circleFrame.setPointerCapture(event.pointerId);
+      });
+      circleFrame.addEventListener('pointermove', (event) => {
+        if (!circlePointer || circlePointer.id !== event.pointerId) return;
+        circleOffsetX += event.clientX - circlePointer.x;
+        circleOffsetY += event.clientY - circlePointer.y;
+        circlePointer.x = event.clientX;
+        circlePointer.y = event.clientY;
+        drawCircle();
+      });
+      circleFrame.addEventListener('pointerup', () => { circlePointer = null; });
+      circleFrame.addEventListener('pointercancel', () => { circlePointer = null; });
+      circleFrame.addEventListener('wheel', (event) => {
+        event.preventDefault();
+        circleScale = Math.max(5, Math.min(60, circleScale * (event.deltaY < 0 ? 1.1 : .9)));
+        drawCircle();
+      }, { passive: false });
 
-window.addEventListener('mousemove', e => {
-    if (!isDragging) return;
-    const dx = e.clientX - dragStartX;
-    const dy = e.clientY - dragStartY;
-    offsetX += dx;
-    offsetY += dy;
-    dragStartX = e.clientX;
-    dragStartY = e.clientY;
-    draw();
-});
+      const planeColors = { x: '#f19a61', y: '#40b89b', z: '#8b72e8' };
+      const planeNames = { x: 'YZ', y: 'XZ', z: 'XY' };
+      const planeLabels = { x: 'X', y: 'Y', z: 'Z' };
+      const voxelCanvas = $('threeCanvas');
+      const sliceCanvas = $('sliceCanvas');
+      const sliceCtx = sliceCanvas.getContext('2d');
+      let scene, camera, renderer, voxelGroup;
+      let voxelRadius = 6;
+      let activePlane = 'z';
+      let rotationPointer = null;
+      let voxelCount = 0;
 
-window.addEventListener('mouseup', () => {
-    isDragging = false;
-});
+      function coordinate(axis) {
+        return validInteger($(`coord${axis.toUpperCase()}`), -voxelRadius, voxelRadius, 0);
+      }
 
-container.addEventListener('wheel', e => {
-    e.preventDefault();
-    const factor = e.deltaY < 0 ? 1.1 : 0.9;
-    scale *= factor;
-    scale = Math.max(5, Math.min(60, scale));
-    draw();
-});
+      function clampCoordinates() {
+        ['x', 'y', 'z'].forEach((axis) => {
+          const input = $(`coord${axis.toUpperCase()}`);
+          input.min = -voxelRadius;
+          input.max = voxelRadius;
+          input.value = coordinate(axis);
+        });
+      }
 
-container.addEventListener('touchstart', e => {
-    e.preventDefault();
+      function initThree() {
+        if (!window.THREE) {
+          $('threeNotice').classList.remove('hidden');
+          return false;
+        }
+        scene = new THREE.Scene();
+        scene.background = new THREE.Color('#f7f9fd');
+        camera = new THREE.PerspectiveCamera(38, 1, .1, 1000);
+        renderer = new THREE.WebGLRenderer({ canvas: voxelCanvas, antialias: true, alpha: false });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        scene.add(new THREE.HemisphereLight(0xffffff, 0x9ba9c0, 2.1));
+        const keyLight = new THREE.DirectionalLight(0xffffff, 2.4);
+        keyLight.position.set(8, 12, 10);
+        scene.add(keyLight);
+        voxelGroup = new THREE.Group();
+        scene.add(voxelGroup);
+        resizeThree();
+        return true;
+      }
 
-    if (e.touches.length === 1) {
-        isDragging = true;
-        dragStartX = e.touches[0].clientX;
-        dragStartY = e.touches[0].clientY;
-    } else if (e.touches.length === 2) {
-        isDragging = false;
-        const dx = e.touches[0].clientX - e.touches[1].clientX;
-        const dy = e.touches[0].clientY - e.touches[1].clientY;
-        touchStartDist = Math.sqrt(dx * dx + dy * dy);
-        touchStartScale = scale;
-        touchStartOffsetX = offsetX;
-        touchStartOffsetY = offsetY;
-    }
-});
+      function resizeThree() {
+        if (!renderer || !camera) return;
+        const width = Math.max(1, voxelCanvas.clientWidth);
+        const height = Math.max(1, voxelCanvas.clientHeight);
+        renderer.setSize(width, height, false);
+        camera.aspect = width / height;
+        camera.updateProjectionMatrix();
+        renderer.render(scene, camera);
+      }
 
-container.addEventListener('touchmove', e => {
-    e.preventDefault();
+      function makeSlicePlane(axis, value, size) {
+        const geometry = new THREE.PlaneGeometry(size, size);
+        const material = new THREE.MeshBasicMaterial({
+          color: planeColors[axis],
+          transparent: true,
+          opacity: .12,
+          side: THREE.DoubleSide,
+          depthWrite: false
+        });
+        const plane = new THREE.Mesh(geometry, material);
+        plane.position[axis] = value;
+        if (axis === 'x') plane.rotation.y = Math.PI / 2;
+        if (axis === 'y') plane.rotation.x = Math.PI / 2;
+        voxelGroup.add(plane);
+      }
 
-    if (e.touches.length === 1 && isDragging) {
-        const dx = e.touches[0].clientX - dragStartX;
-        const dy = e.touches[0].clientY - dragStartY;
-        offsetX += dx;
-        offsetY += dy;
-        dragStartX = e.touches[0].clientX;
-        dragStartY = e.touches[0].clientY;
-        draw();
-    } else if (e.touches.length === 2) {
-        const dx = e.touches[0].clientX - e.touches[1].clientX;
-        const dy = e.touches[0].clientY - e.touches[1].clientY;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        scale = touchStartScale * (dist / touchStartDist);
-        scale = Math.max(5, Math.min(60, scale));
-        draw();
-    }
-});
+      function clearVoxelGroup() {
+        while (voxelGroup.children.length) {
+          const child = voxelGroup.children[0];
+          voxelGroup.remove(child);
+          child.geometry?.dispose();
+          if (Array.isArray(child.material)) child.material.forEach((material) => material.dispose());
+          else child.material?.dispose();
+        }
+      }
 
-container.addEventListener('touchend', () => {
-    isDragging = false;
-});
+      function buildVoxelSphere() {
+        if (!renderer) return;
+        clearVoxelGroup();
+        voxelCount = 0;
+        const positions = [];
+        for (let z = -voxelRadius; z <= voxelRadius; z++) {
+          for (let y = -voxelRadius; y <= voxelRadius; y++) {
+            for (let x = -voxelRadius; x <= voxelRadius; x++) {
+              if (x * x + y * y + z * z <= voxelRadius * voxelRadius) positions.push([x, y, z]);
+            }
+          }
+        }
+        voxelCount = positions.length;
+        const geometry = new THREE.BoxGeometry(.88, .88, .88);
+        const material = new THREE.MeshStandardMaterial({ color: '#7190ed', roughness: .42, metalness: .02 });
+        const cubes = new THREE.InstancedMesh(geometry, material, voxelCount);
+        const transform = new THREE.Object3D();
+        const baseColor = new THREE.Color('#7190ed');
+        positions.forEach(([x, y, z], index) => {
+          transform.position.set(x, y, z);
+          transform.updateMatrix();
+          cubes.setMatrixAt(index, transform.matrix);
+          cubes.setColorAt(index, baseColor);
+          const selected = ['x', 'y', 'z'].filter((axis) => ({ x, y, z })[axis] === coordinate(axis));
+          if (selected.length) cubes.setColorAt(index, new THREE.Color(planeColors[selected[selected.length - 1]]));
+        });
+        cubes.instanceMatrix.needsUpdate = true;
+        if (cubes.instanceColor) cubes.instanceColor.needsUpdate = true;
+        voxelGroup.add(cubes);
+        const planeSize = voxelRadius * 2 + .9;
+        ['x', 'y', 'z'].forEach((axis) => makeSlicePlane(axis, coordinate(axis), planeSize));
+        camera.position.set(voxelRadius * 2.15, voxelRadius * 1.8, voxelRadius * 2.5);
+        camera.lookAt(0, 0, 0);
+        voxelGroup.rotation.set(-.12, .22, 0);
+        $('voxelInfo').textContent = `${voxelCount.toLocaleString()} blocks`;
+        renderer.render(scene, camera);
+        drawSlice();
+      }
 
-document.getElementById('zoomIn').onclick = () => {
-    scale *= 1.1;
-    scale = Math.min(60, scale);
-    draw();
-};
+      function drawSlice() {
+        if (!sliceCanvas.clientWidth) return;
+        const width = sliceCanvas.clientWidth;
+        const height = sliceCanvas.clientHeight;
+        const ratio = window.devicePixelRatio || 1;
+        sliceCanvas.width = Math.round(width * ratio);
+        sliceCanvas.height = Math.round(height * ratio);
+        sliceCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        sliceCtx.clearRect(0, 0, width, height);
+        const normalAxis = activePlane;
+        const offset = coordinate(normalAxis);
+        const otherAxes = normalAxis === 'z' ? ['x', 'y'] : normalAxis === 'y' ? ['x', 'z'] : ['z', 'y'];
+        const cell = Math.min((width - 32) / (voxelRadius * 2 + 1), (height - 32) / (voxelRadius * 2 + 1));
+        const gridSize = cell * (voxelRadius * 2 + 1);
+        const startX = (width - gridSize) / 2;
+        const startY = (height - gridSize) / 2;
+        const coords = { x: 0, y: 0, z: 0, [normalAxis]: offset };
+        const inset = Math.max(1, cell * .08);
+        for (let row = -voxelRadius; row <= voxelRadius; row++) {
+          for (let col = -voxelRadius; col <= voxelRadius; col++) {
+            coords[otherAxes[0]] = col;
+            coords[otherAxes[1]] = row;
+            if (coords.x ** 2 + coords.y ** 2 + coords.z ** 2 > voxelRadius ** 2) continue;
+            const px = startX + (col + voxelRadius) * cell;
+            const py = startY + (voxelRadius - row) * cell;
+            sliceCtx.fillStyle = planeColors[normalAxis];
+            sliceCtx.globalAlpha = .86;
+            sliceCtx.fillRect(px + inset, py + inset, cell - inset * 2, cell - inset * 2);
+          }
+        }
+        sliceCtx.globalAlpha = 1;
+        const axisLabels = { z: 'X / Y', y: 'X / Z', x: 'Z / Y' };
+        $('sliceCaption').textContent = `${planeNames[normalAxis]} · ${planeLabels[normalAxis]} = ${offset} · ${axisLabels[normalAxis]}`;
+      }
 
-document.getElementById('zoomOut').onclick = () => {
-    scale *= 0.9;
-    scale = Math.max(5, scale);
-    draw();
-};
+      function updateVoxelCuts() {
+        clampCoordinates();
+        if (!renderer) return;
+        buildVoxelSphere();
+      }
 
-document.getElementById('generate').addEventListener('click', draw);
-document.getElementById('diameter').addEventListener('keydown', e => {
-    if (e.key === 'Enter') draw();
-});
+      $('generateVoxel').addEventListener('click', () => {
+        voxelRadius = validInteger($('voxelRadius'), 1, 20, 6);
+        $('voxelRadius').value = voxelRadius;
+        clampCoordinates();
+        buildVoxelSphere();
+      });
+      $('voxelRadius').addEventListener('keydown', (event) => { if (event.key === 'Enter') $('generateVoxel').click(); });
+      $('voxelRadius').addEventListener('change', () => $('generateVoxel').click());
+      ['x', 'y', 'z'].forEach((axis) => {
+        $(`coord${axis.toUpperCase()}`).addEventListener('input', updateVoxelCuts);
+        $(`coord${axis.toUpperCase()}`).addEventListener('change', updateVoxelCuts);
+        $(`coord${axis.toUpperCase()}`).addEventListener('keydown', (event) => {
+          if (event.key === 'Enter') { event.currentTarget.value = coordinate(axis); updateVoxelCuts(); }
+        });
+      });
+      document.querySelectorAll('.tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          activePlane = tab.dataset.plane;
+          document.querySelectorAll('.tab').forEach((item) => item.setAttribute('aria-selected', String(item === tab)));
+          drawSlice();
+        });
+      });
+      voxelCanvas.addEventListener('pointerdown', (event) => {
+        rotationPointer = { id: event.pointerId, x: event.clientX, y: event.clientY };
+        voxelCanvas.setPointerCapture(event.pointerId);
+      });
+      voxelCanvas.addEventListener('pointermove', (event) => {
+        if (!rotationPointer || rotationPointer.id !== event.pointerId) return;
+        voxelGroup.rotation.y += (event.clientX - rotationPointer.x) * .008;
+        voxelGroup.rotation.x += (event.clientY - rotationPointer.y) * .008;
+        rotationPointer.x = event.clientX;
+        rotationPointer.y = event.clientY;
+        renderer.render(scene, camera);
+      });
+      voxelCanvas.addEventListener('pointerup', () => { rotationPointer = null; });
+      voxelCanvas.addEventListener('pointercancel', () => { rotationPointer = null; });
+      voxelCanvas.addEventListener('wheel', (event) => {
+        event.preventDefault();
+        camera.position.multiplyScalar(event.deltaY < 0 ? .9 : 1.1);
+        camera.position.clampLength(voxelRadius * 1.4, voxelRadius * 12);
+        renderer.render(scene, camera);
+      }, { passive: false });
 
-document.getElementById('download').addEventListener('click', downloadPNG);
+      $('circleMode').addEventListener('click', () => {
+        $('circlePanel').classList.remove('hidden');
+        $('voxelPanel').classList.add('hidden');
+        $('circleMode').setAttribute('aria-pressed', 'true');
+        $('voxelMode').setAttribute('aria-pressed', 'false');
+        resizeCircleCanvas();
+      });
+      $('voxelMode').addEventListener('click', () => {
+        $('circlePanel').classList.add('hidden');
+        $('voxelPanel').classList.remove('hidden');
+        $('circleMode').setAttribute('aria-pressed', 'false');
+        $('voxelMode').setAttribute('aria-pressed', 'true');
+        if (!renderer) initThree();
+        resizeThree();
+        drawSlice();
+      });
+      window.addEventListener('resize', () => {
+        resizeCircleCanvas();
+        resizeThree();
+        drawSlice();
+      });
 
-window.addEventListener('resize', resizeCanvas);
-resizeCanvas();
-</script>
+      setCircleRadius();
+      resizeCircleCanvas();
+      voxelRadius = validInteger($('voxelRadius'), 1, 20, 6);
+      clampCoordinates();
+    })();
+  </script>
 </body>
 </html>
+
